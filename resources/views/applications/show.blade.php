@@ -60,21 +60,47 @@
                 </div>
             </div>
 
-            <!-- Future: Interviews Section -->
+            <!-- Interviews Section -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900 dark:text-gray-100">
-                    <div class="flex justify-between items-center mb-4">
+                    <div class="flex justify-between items-center mb-6 border-b border-gray-200 dark:border-gray-700 pb-4">
                         <h3 class="text-xl font-bold">Entretiens</h3>
-                        <!-- We will add create interview button here in a later step -->
+                        <a href="{{ route('applications.interviews.create', $application) }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition">
+                            + Programmer un entretien
+                        </a>
                     </div>
                     
-                    @forelse ($application->interviews as $interview)
-                        <div class="mb-4 p-4 border border-gray-200 dark:border-gray-700 rounded-md">
-                            <p class="font-semibold">{{ ucfirst($interview->type) }} - {{ $interview->scheduled_at->format('d/m/Y H:i') }}</p>
-                            <p>Résultat: {{ $interview->result ?? 'En attente' }}</p>
+                    @forelse ($application->interviews->sortBy('scheduled_at') as $interview)
+                        <div class="mb-4 p-4 border border-gray-200 dark:border-gray-700 rounded-md bg-gray-50 dark:bg-gray-900 flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold text-lg">{{ ucfirst($interview->type) }}</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Le {{ $interview->scheduled_at->format('d/m/Y à H:i') }}</p>
+                                <p class="mt-1">
+                                    Résultat: 
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        @if($interview->result === 'en attente' || !$interview->result) bg-yellow-100 text-yellow-800 
+                                        @elseif($interview->result === 'réussi') bg-green-100 text-green-800 
+                                        @elseif($interview->result === 'échoué') bg-red-100 text-red-800 @endif">
+                                        {{ ucfirst($interview->result ?? 'En attente') }}
+                                    </span>
+                                </p>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <a href="{{ route('applications.interviews.show', [$application, $interview]) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300">Voir</a>
+                                <a href="{{ route('applications.interviews.edit', [$application, $interview]) }}" class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300">Modifier</a>
+                                
+                                <form action="{{ route('applications.interviews.destroy', [$application, $interview]) }}" method="POST" class="inline" onsubmit="return confirm('Voulez-vous vraiment supprimer cet entretien ?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300">Supprimer</button>
+                                </form>
+                            </div>
                         </div>
                     @empty
-                        <p class="text-gray-500 dark:text-gray-400">Aucun entretien programmé pour le moment.</p>
+                        <div class="text-center py-4">
+                            <p class="text-gray-500 dark:text-gray-400 mb-2">Aucun entretien programmé pour le moment.</p>
+                        </div>
                     @endforelse
                 </div>
             </div>
