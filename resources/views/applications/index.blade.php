@@ -26,7 +26,7 @@
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
                 <div class="p-6">
-                    
+
                     <!-- Filters Form -->
                     <form method="GET" action="{{ route('applications.index') }}" class="mb-6 bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700 p-5 rounded-xl flex flex-wrap items-end gap-4">
                         <!-- Status Filter -->
@@ -87,23 +87,29 @@
                                             <div class="text-sm text-gray-700 dark:text-gray-300">{{ $application->job_title }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <!-- STATUS BADGE -->
-                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border 
-                                                @if($application->status === 'en attente') bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800
-                                                @elseif($application->status === 'entretien') bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800
-                                                @elseif($application->status === 'acceptée') bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800
-                                                @elseif($application->status === 'refusée') bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800
-                                                @endif">
+                                            @php
+                                                $statusClass = match($application->status) {
+                                                    'en attente' => 'bg-yellow-100 text-yellow-800 border-yellow-200',
+                                                    'entretien'  => 'bg-blue-100 text-blue-800 border-blue-200',
+                                                    'acceptée'   => 'bg-green-100 text-green-800 border-green-200',
+                                                    'refusée'    => 'bg-red-100 text-red-800 border-red-200',
+                                                    default      => 'bg-gray-100 text-gray-800 border-gray-200',
+                                                };
+                                            @endphp
+                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $statusClass }}">
                                                 {{ ucfirst($application->status) }}
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <!-- PRIORITY BADGE -->
-                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border
-                                                @if($application->priority === 'basse') bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600
-                                                @elseif($application->priority === 'moyenne') bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-800
-                                                @elseif($application->priority === 'haute') bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800
-                                                @endif">
+                                            @php
+                                                $priorityClass = match($application->priority) {
+                                                    'basse'   => 'bg-gray-100 text-gray-800 border-gray-200',
+                                                    'moyenne' => 'bg-orange-100 text-orange-800 border-orange-200',
+                                                    'haute'   => 'bg-red-100 text-red-800 border-red-200',
+                                                    default   => 'bg-gray-100 text-gray-800 border-gray-200',
+                                                };
+                                            @endphp
+                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $priorityClass }}">
                                                 {{ ucfirst($application->priority) }}
                                             </span>
                                         </td>
@@ -113,7 +119,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
                                             <a href="{{ route('applications.show', $application) }}" class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 font-semibold transition">Voir</a>
                                             <a href="{{ route('applications.edit', $application) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold transition">Modifier</a>
-                                            
+
                                             <form action="{{ route('applications.destroy', $application) }}" method="POST" class="inline" onsubmit="return confirm('Voulez-vous vraiment archiver cette candidature ?');">
                                                 @csrf
                                                 @method('DELETE')

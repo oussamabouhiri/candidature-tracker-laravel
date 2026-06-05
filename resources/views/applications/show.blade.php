@@ -17,7 +17,7 @@
 
     <div class="py-12 bg-gray-50 dark:bg-gray-900 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
-            
+
             @if (session('success'))
                 <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg relative" role="alert">
                     <span class="block sm:inline">{{ session('success') }}</span>
@@ -36,34 +36,42 @@
                             <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Entreprise</p>
                             <p class="text-lg font-bold text-gray-900 dark:text-white">{{ $application->company_name }}</p>
                         </div>
-                        
+
                         <!-- Job Title -->
                         <div>
                             <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Poste</p>
                             <p class="text-lg font-medium text-gray-800 dark:text-gray-200">{{ $application->job_title }}</p>
                         </div>
-                        
+
                         <!-- Status -->
                         <div>
                             <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Statut</p>
-                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border
-                                @if($application->status === 'en attente') bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800
-                                @elseif($application->status === 'entretien') bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800
-                                @elseif($application->status === 'acceptée') bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800
-                                @elseif($application->status === 'refusée') bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800
-                                @endif">
+                            @php
+                                $statusClass = match($application->status) {
+                                    'en attente' => 'bg-yellow-100 text-yellow-800 border-yellow-200',
+                                    'entretien'  => 'bg-blue-100 text-blue-800 border-blue-200',
+                                    'acceptée'   => 'bg-green-100 text-green-800 border-green-200',
+                                    'refusée'    => 'bg-red-100 text-red-800 border-red-200',
+                                    default      => 'bg-gray-100 text-gray-800 border-gray-200',
+                                };
+                            @endphp
+                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $statusClass }}">
                                 {{ ucfirst($application->status) }}
                             </span>
                         </div>
-                        
+
                         <!-- Priority -->
                         <div>
                             <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Priorité</p>
-                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border
-                                @if($application->priority === 'basse') bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600
-                                @elseif($application->priority === 'moyenne') bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-800
-                                @elseif($application->priority === 'haute') bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800
-                                @endif">
+                            @php
+                                $priorityClass = match($application->priority) {
+                                    'basse'   => 'bg-gray-100 text-gray-800 border-gray-200',
+                                    'moyenne' => 'bg-orange-100 text-orange-800 border-orange-200',
+                                    'haute'   => 'bg-red-100 text-red-800 border-red-200',
+                                    default   => 'bg-gray-100 text-gray-800 border-gray-200',
+                                };
+                            @endphp
+                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $priorityClass }}">
                                 {{ ucfirst($application->priority) }}
                             </span>
                         </div>
@@ -106,7 +114,7 @@
                     </a>
                 </div>
                 <div class="p-6 text-gray-900 dark:text-gray-100">
-                    
+
                     <div class="space-y-4">
                         @forelse ($application->interviews->sortBy('scheduled_at') as $interview)
                             <div class="p-5 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -114,10 +122,14 @@
                                     <div class="flex items-center space-x-3 mb-1">
                                         <p class="font-bold text-lg text-gray-900 dark:text-white">{{ ucfirst($interview->type) }}</p>
                                         <!-- Result Badge -->
-                                        <span class="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full border
-                                            @if($interview->result === 'en attente' || !$interview->result) bg-yellow-100 text-yellow-800 border-yellow-200
-                                            @elseif($interview->result === 'réussi') bg-green-100 text-green-800 border-green-200
-                                            @elseif($interview->result === 'échoué') bg-red-100 text-red-800 border-red-200 @endif">
+                                        @php
+                                            $resultClass = match($interview->result ?? 'en attente') {
+                                                'réussi' => 'bg-green-100 text-green-800 border-green-200',
+                                                'échoué' => 'bg-red-100 text-red-800 border-red-200',
+                                                default  => 'bg-yellow-100 text-yellow-800 border-yellow-200',
+                                            };
+                                        @endphp
+                                        <span class="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $resultClass }}">
                                             {{ ucfirst($interview->result ?? 'En attente') }}
                                         </span>
                                     </div>
@@ -126,11 +138,11 @@
                                         {{ $interview->scheduled_at->format('d/m/Y à H:i') }}
                                     </div>
                                 </div>
-                                
+
                                 <div class="flex items-center space-x-2 w-full sm:w-auto">
                                     <a href="{{ route('applications.interviews.show', [$application, $interview]) }}" class="flex-1 sm:flex-none text-center px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-100 rounded-md hover:bg-blue-100 transition">Voir</a>
                                     <a href="{{ route('applications.interviews.edit', [$application, $interview]) }}" class="flex-1 sm:flex-none text-center px-3 py-1.5 text-sm font-medium text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md hover:bg-indigo-100 transition">Modifier</a>
-                                    
+
                                     <form action="{{ route('applications.interviews.destroy', [$application, $interview]) }}" method="POST" class="flex-1 sm:flex-none m-0" onsubmit="return confirm('Voulez-vous vraiment supprimer cet entretien ?');">
                                         @csrf
                                         @method('DELETE')
