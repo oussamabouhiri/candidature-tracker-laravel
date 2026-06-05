@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateApplicationRequest;
 use App\Models\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ApplicationController extends Controller
@@ -22,14 +23,25 @@ class ApplicationController extends Controller
      */
     public function index(Request $request): View
     {
-        // $request->user() = the currently logged-in user
-        // ->applications() = the hasMany relationship we defined in User model
-        // ->latest('applied_at') = order by applied_at descending (newest first)
-        // ->paginate(10) = show 10 applications per page
-        $applications = $request->user()
-            ->applications()
-            ->latest('applied_at')
-            ->paginate(10);
+        // 1. Get the base query for the logged-in user
+        $query = $request->user()->applications();
+
+        // 2. Filter by status if it exists in the request
+        $query->when($request->filled('status'), function ($q) use ($request) {
+            return $q->where('status', $request->status);
+        });
+
+        // 3. Filter by priority if it exists in the request
+        $query->when($request->filled('priority'), function ($q) use ($request) {
+            return $q->where('priority', $request->priority);
+        });
+
+        // 4. Order and paginate
+        // withQueryString() ensures that when clicking "Page 2", 
+        // the filters (?status=...&priority=...) remain in the URL.
+        $applications = $query->latest('applied_at')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('applications.index', [
             'applications' => $applications,
@@ -75,6 +87,9 @@ class ApplicationController extends Controller
      */
     public function show(Application $application): View
     {
+        // Enforce the ApplicationPolicy 'view' method
+        Gate::authorize('view', $application);
+
         // Load interviews so we can display them on the detail page
         $application->load('interviews');
 
@@ -91,6 +106,8 @@ class ApplicationController extends Controller
      */
     public function edit(Application $application): View
     {
+        Gate::authorize('update', $application);
+
         return view('applications.edit', [
             'application' => $application,
         ]);
@@ -104,6 +121,8 @@ class ApplicationController extends Controller
      */
     public function update(UpdateApplicationRequest $request, Application $application): RedirectResponse
     {
+        Gate::authorize('update', $application);
+
         $application->update($request->validated());
 
         return redirect()
@@ -121,6 +140,8 @@ class ApplicationController extends Controller
      */
     public function destroy(Application $application): RedirectResponse
     {
+        Gate::authorize('delete', $application);
+
         $application->delete();
 
         return redirect()
