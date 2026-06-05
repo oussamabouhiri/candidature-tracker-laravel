@@ -20,6 +20,7 @@ Route::get('/dashboard', function (Illuminate\Http\Request $request) {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\InterviewController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -39,6 +40,13 @@ Route::middleware('auth')->group(function () {
     // This automatically creates 7 routes: index, create, store, show, edit, update, destroy.
     // All routes are named automatically (e.g., 'applications.index').
     Route::resource('applications', ApplicationController::class);
+
+    // ──────────────────────────────────────────────
+    // INTERVIEWS ROUTES (Nested Resource)
+    // ──────────────────────────────────────────────
+    
+    // This automatically creates routes like /applications/{application}/interviews
+    Route::resource('applications.interviews', InterviewController::class);
 });
 
 require __DIR__.'/auth.php';
