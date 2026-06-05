@@ -34,17 +34,8 @@
                             <p class="text-lg font-medium text-gray-800">{{ $interview->scheduled_at->format('d/m/Y à H:i') }}</p>
                         </div>
                         <div>
-                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Résultat</p>
-                            @php
-                                $resultClass = match($interview->result ?? 'en attente') {
-                                    'réussi' => 'bg-green-100 text-green-800 border-green-200',
-                                    'échoué' => 'bg-red-100 text-red-800 border-red-200',
-                                    default  => 'bg-yellow-100 text-yellow-800 border-yellow-200',
-                                };
-                            @endphp
-                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $resultClass }}">
-                                {{ ucfirst($interview->result ?? 'En attente') }}
-                            </span>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Résultat</p>
+                            <x-result-badge :result="$interview->result" />
                         </div>
                     </div>
 
