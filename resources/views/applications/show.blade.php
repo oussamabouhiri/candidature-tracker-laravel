@@ -1,87 +1,69 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-2xl text-gray-800 dark:text-gray-200 leading-tight">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+            <h2 class="font-semibold text-2xl text-gray-800 leading-tight">
                 {{ __('Détails de la Candidature') }}
             </h2>
-            <div class="space-x-3">
-                <a href="{{ route('applications.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-500 transition shadow-sm">
+            <div class="flex items-center gap-3">
+                <a href="{{ route('applications.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50 transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     Retour
                 </a>
-                <a href="{{ route('applications.edit', $application) }}" class="inline-flex items-center px-4 py-2 bg-blue-800 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 transition shadow-sm">
-                    Modifier la candidature
+                <a href="{{ route('applications.edit', $application) }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-500 transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Modifier
                 </a>
             </div>
         </div>
     </x-slot>
 
-    <div class="py-12 bg-gray-50 dark:bg-gray-900 min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+    <div class="py-10 bg-slate-50 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             @if (session('success'))
-                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg relative" role="alert">
+                <div class="flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg" role="alert">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span class="block sm:inline">{{ session('success') }}</span>
                 </div>
             @endif
 
             <!-- Application Info Card -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-xl border border-gray-100 dark:border-gray-700">
-                <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
-                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Informations sur la candidature</h3>
+            <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-100">
+                <div class="px-6 py-5 border-b border-gray-100 bg-slate-50/60">
+                    <h3 class="text-lg font-bold text-gray-900">Informations sur la candidature</h3>
                 </div>
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+                <div class="p-6 text-gray-900">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
                         <!-- Company -->
                         <div>
-                            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Entreprise</p>
-                            <p class="text-lg font-bold text-gray-900 dark:text-white">{{ $application->company_name }}</p>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Entreprise</p>
+                            <p class="text-lg font-bold text-gray-900">{{ $application->company_name }}</p>
                         </div>
 
                         <!-- Job Title -->
                         <div>
-                            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Poste</p>
-                            <p class="text-lg font-medium text-gray-800 dark:text-gray-200">{{ $application->job_title }}</p>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Poste</p>
+                            <p class="text-lg font-medium text-gray-800">{{ $application->job_title }}</p>
                         </div>
 
                         <!-- Status -->
                         <div>
-                            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Statut</p>
-                            @php
-                                $statusClass = match($application->status) {
-                                    'en attente' => 'bg-yellow-100 text-yellow-800 border-yellow-200',
-                                    'entretien'  => 'bg-blue-100 text-blue-800 border-blue-200',
-                                    'acceptée'   => 'bg-green-100 text-green-800 border-green-200',
-                                    'refusée'    => 'bg-red-100 text-red-800 border-red-200',
-                                    default      => 'bg-gray-100 text-gray-800 border-gray-200',
-                                };
-                            @endphp
-                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $statusClass }}">
-                                {{ ucfirst($application->status) }}
-                            </span>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Statut</p>
+                            <x-status-badge :status="$application->status" />
                         </div>
 
                         <!-- Priority -->
                         <div>
-                            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Priorité</p>
-                            @php
-                                $priorityClass = match($application->priority) {
-                                    'basse'   => 'bg-gray-100 text-gray-800 border-gray-200',
-                                    'moyenne' => 'bg-orange-100 text-orange-800 border-orange-200',
-                                    'haute'   => 'bg-red-100 text-red-800 border-red-200',
-                                    default   => 'bg-gray-100 text-gray-800 border-gray-200',
-                                };
-                            @endphp
-                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $priorityClass }}">
-                                {{ ucfirst($application->priority) }}
-                            </span>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Priorité</p>
+                            <x-priority-badge :priority="$application->priority" />
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-gray-100 dark:border-gray-700">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-gray-100">
                         <div>
-                            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Lien de l'offre</p>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Lien de l'offre</p>
                             @if($application->offer_url)
-                                <a href="{{ $application->offer_url }}" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center">
+                                <a href="{{ $application->offer_url }}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-500 hover:underline inline-flex items-center font-medium">
                                     Voir l'annonce
                                     <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                                 </a>
@@ -90,70 +72,61 @@
                             @endif
                         </div>
                         <div>
-                            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Date de candidature</p>
-                            <p class="text-gray-800 dark:text-gray-200">{{ $application->applied_at ? $application->applied_at->format('d/m/Y') : 'Non spécifiée' }}</p>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Date de candidature</p>
+                            <p class="text-gray-800">{{ $application->applied_at ? $application->applied_at->format('d/m/Y') : 'Non spécifiée' }}</p>
                         </div>
                     </div>
 
                     @if($application->notes)
-                        <div class="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700">
-                            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Notes</p>
-                            <div class="bg-yellow-50/50 dark:bg-yellow-900/10 p-4 rounded-lg border border-yellow-100 dark:border-yellow-900/30 text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ $application->notes }}</div>
+                        <div class="mt-6 pt-6 border-t border-gray-100">
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Notes</p>
+                            <div class="bg-amber-50 p-4 rounded-lg border border-amber-100 text-gray-700 whitespace-pre-wrap">{{ $application->notes }}</div>
                         </div>
                     @endif
                 </div>
             </div>
 
             <!-- Interviews Section -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-xl border border-gray-100 dark:border-gray-700">
-                <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Entretiens Programmés</h3>
-                    <a href="{{ route('applications.interviews.create', $application) }}" class="inline-flex items-center px-4 py-2 bg-blue-800 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 transition shadow-sm">
-                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-100">
+                <div class="px-6 py-5 border-b border-gray-100 bg-slate-50/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h3 class="text-lg font-bold text-gray-900">Entretiens Programmés</h3>
+                    <a href="{{ route('applications.interviews.create', $application) }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-500 transition shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                         Programmer un entretien
                     </a>
                 </div>
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+                <div class="p-6 text-gray-900">
 
                     <div class="space-y-4">
                         @forelse ($application->interviews->sortBy('scheduled_at') as $interview)
-                            <div class="p-5 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div class="p-5 border border-gray-200 rounded-xl bg-white shadow-sm hover:shadow-md hover:border-gray-300 transition duration-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                 <div>
-                                    <div class="flex items-center space-x-3 mb-1">
-                                        <p class="font-bold text-lg text-gray-900 dark:text-white">{{ ucfirst($interview->type) }}</p>
-                                        <!-- Result Badge -->
-                                        @php
-                                            $resultClass = match($interview->result ?? 'en attente') {
-                                                'réussi' => 'bg-green-100 text-green-800 border-green-200',
-                                                'échoué' => 'bg-red-100 text-red-800 border-red-200',
-                                                default  => 'bg-yellow-100 text-yellow-800 border-yellow-200',
-                                            };
-                                        @endphp
-                                        <span class="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $resultClass }}">
-                                            {{ ucfirst($interview->result ?? 'En attente') }}
-                                        </span>
+                                    <div class="flex items-center gap-3 mb-1.5">
+                                        <p class="font-bold text-lg text-gray-900">{{ ucfirst($interview->type) }}</p>
+                                        <x-result-badge :result="$interview->result" />
                                     </div>
-                                    <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                                    <div class="flex items-center text-sm text-gray-600">
                                         <svg class="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                                         {{ $interview->scheduled_at->format('d/m/Y à H:i') }}
                                     </div>
                                 </div>
 
-                                <div class="flex items-center space-x-2 w-full sm:w-auto">
-                                    <a href="{{ route('applications.interviews.show', [$application, $interview]) }}" class="flex-1 sm:flex-none text-center px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-100 rounded-md hover:bg-blue-100 transition">Voir</a>
-                                    <a href="{{ route('applications.interviews.edit', [$application, $interview]) }}" class="flex-1 sm:flex-none text-center px-3 py-1.5 text-sm font-medium text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md hover:bg-indigo-100 transition">Modifier</a>
+                                <div class="flex items-center gap-2 w-full sm:w-auto">
+                                    <a href="{{ route('applications.interviews.show', [$application, $interview]) }}" class="flex-1 sm:flex-none text-center px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition">Voir</a>
+                                    <a href="{{ route('applications.interviews.edit', [$application, $interview]) }}" class="flex-1 sm:flex-none text-center px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 rounded-md hover:bg-indigo-100 transition">Modifier</a>
 
                                     <form action="{{ route('applications.interviews.destroy', [$application, $interview]) }}" method="POST" class="flex-1 sm:flex-none m-0" onsubmit="return confirm('Voulez-vous vraiment supprimer cet entretien ?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="w-full px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-md hover:bg-red-100 transition">Supprimer</button>
+                                        <button type="submit" class="w-full px-3 py-1.5 text-xs font-semibold text-red-700 bg-red-50 rounded-md hover:bg-red-100 transition">Supprimer</button>
                                     </form>
                                 </div>
                             </div>
                         @empty
-                            <div class="text-center py-8 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+                            <div class="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-gray-300">
                                 <svg class="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                <p class="text-gray-500 dark:text-gray-400 mb-1">Aucun entretien programmé pour le moment.</p>
+                                <p class="text-gray-700 font-medium mb-1">Aucun entretien programmé pour le moment.</p>
+                                <p class="text-sm text-gray-500">Planifiez votre premier entretien avec le bouton ci-dessus.</p>
                             </div>
                         @endforelse
                     </div>
